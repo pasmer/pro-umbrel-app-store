@@ -1,6 +1,6 @@
 # Headless Buzz agent runners for umbrelOS.
-# The relay remains in axehero-buzz. This companion app builds the upstream
-# ACP/agent/CLI binaries on first start and keeps one isolated runner per
+# Connects to the official Umbrel Buzz Relay using its configured URL. This app
+# builds the upstream ACP/agent/CLI binaries on first start and keeps one runner per
 # Buzz identity, so Fizz, Honey and Pollen do not share a key or session.
 
 services:

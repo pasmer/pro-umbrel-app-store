@@ -22,8 +22,9 @@ write_default_config() {
 # Per preservare gli agenti già presenti sul Mac, usa le rispettive chiavi
 # private Nostr. Non usare BUZZ_RELAY_PRIVATE_KEY: quella appartiene al relay.
 
-BUZZ_RELAY_URL=wss://team.smartinstitute.org
-# Necessario se il relay richiede il token oltre all'autenticazione NIP-42.
+# Imposta qui l'indirizzo mostrato nella pagina dell'app Buzz Relay ufficiale.
+BUZZ_RELAY_URL=
+# Normalmente non serve: il relay ufficiale autentica con NIP-42.
 BUZZ_API_TOKEN=
 OMNIROUTE_API_KEY=
 OMNIROUTE_BASE_URL=http://192.168.1.112:20128/v1
@@ -38,7 +39,9 @@ BUZZ_SOURCE_REF=main
 FIZZ_PRIVATE_KEY=
 FIZZ_MODEL=auto
 FIZZ_SYSTEM_PROMPT=
-# Pubkey esadecimale del proprietario del relay per il filtro owner-only.
+# Pubkey esadecimale dell'owner Buzz. Usata dal filtro owner-only per tutti gli agenti.
+BUZZ_AGENT_OWNER=
+# Compatibilità con il vecchio nome usato dalle installazioni precedenti.
 FIZZ_AGENT_OWNER=
 
 HONEY_PRIVATE_KEY=
@@ -70,13 +73,17 @@ set -a
 . "${CONFIG_FILE}"
 set +a
 
-BUZZ_RELAY_URL="${BUZZ_RELAY_URL:-wss://team.smartinstitute.org}"
+BUZZ_RELAY_URL="${BUZZ_RELAY_URL:-}"
 OMNIROUTE_API_KEY="${OMNIROUTE_API_KEY:-}"
 OMNIROUTE_BASE_URL="${OMNIROUTE_BASE_URL:-http://192.168.1.112:20128/v1}"
 OMNIROUTE_API="${OMNIROUTE_API:-chat}"
 OMNIROUTE_MODEL="${OMNIROUTE_MODEL:-auto}"
 BUZZ_API_TOKEN="${BUZZ_API_TOKEN:-}"
 BUZZ_SOURCE_REF="${BUZZ_SOURCE_REF:-main}"
+
+if [[ -z "${BUZZ_RELAY_URL}" ]]; then
+  wait_for_configuration "BUZZ_RELAY_URL non impostato in ${CONFIG_FILE}: usa l'URL mostrato dalla pagina Buzz Relay"
+fi
 
 if [[ -z "${OMNIROUTE_API_KEY}" ]]; then
   wait_for_configuration "OMNIROUTE_API_KEY non impostata in ${CONFIG_FILE}"
@@ -149,8 +156,9 @@ run_agent() {
       "BUZZ_ACP_RESPOND_TO=owner-only"
       "BUZZ_AGENT_REQUIRE_REPLY=1"
     )
-    if [[ "${label}" == "Fizz" && -n "${FIZZ_AGENT_OWNER:-}" ]]; then
-      env_args+=("BUZZ_ACP_AGENT_OWNER=${FIZZ_AGENT_OWNER}")
+    local agent_owner="${BUZZ_AGENT_OWNER:-${FIZZ_AGENT_OWNER:-}}"
+    if [[ -n "${agent_owner}" ]]; then
+      env_args+=("BUZZ_ACP_AGENT_OWNER=${agent_owner}")
     fi
     if [[ -n "${BUZZ_API_TOKEN}" ]]; then
       env_args+=("BUZZ_API_TOKEN=${BUZZ_API_TOKEN}")

@@ -1,63 +1,44 @@
 # Buzz Agents per umbrelOS
 
-Guida completa e ripetibile: [SETUP.md](SETUP.md).
-
-Companion app per eseguire Fizz, Honey e Pollen sul Raspberry Pi, senza tenere
-aperto Buzz Desktop sul Mac.
+Runner headless per mantenere Fizz, Honey e Pollen online su Umbrel. Si collega
+al **Buzz Relay ufficiale** installato dallo store Umbrel; non installa né
+gestisce un relay. Usa `buzz-acp` upstream e OmniRoute come endpoint
+OpenAI-compatible.
 
 ## Configurazione
 
-Dopo il primo avvio, modifica:
+Dopo l'installazione modifica:
 
 ```text
 ~/umbrel/app-data/axehero-buzz-agents/config/agents.env
 ```
 
-Inserisci:
+Imposta almeno:
 
-- `OMNIROUTE_API_KEY` — la chiave dell'endpoint OmniRoute;
-- `OMNIROUTE_BASE_URL` — normalmente `http://192.168.1.112:20128/v1`;
-- `OMNIROUTE_MODEL` — normalmente `auto`;
-- `FIZZ_PRIVATE_KEY`, `HONEY_PRIVATE_KEY`, `POLLEN_PRIVATE_KEY` — le chiavi
-  private Nostr dei rispettivi agenti;
-- `FIZZ_AGENT_OWNER` — la pubkey esadecimale del proprietario del relay, usata
-  dal filtro `owner-only`;
-- `BUZZ_API_TOKEN` — il token Buzz, se richiesto dal relay chiuso.
+- `BUZZ_RELAY_URL`: URL completo del relay mostrato nella pagina di
+  configurazione dell'app **Buzz Relay** (normalmente `wss://...`);
+- `BUZZ_AGENT_OWNER`: pubkey esadecimale dell'owner della community Buzz;
+- `OMNIROUTE_API_KEY`: chiave API OmniRoute;
+- `OMNIROUTE_BASE_URL`: endpoint OpenAI-compatible raggiungibile dal container;
+- almeno una delle chiavi `FIZZ_PRIVATE_KEY`, `HONEY_PRIVATE_KEY`,
+  `POLLEN_PRIVATE_KEY`.
 
-Se aggiorni un'installazione precedente, sostituisci `OPENROUTER_API_KEY` con
-`OMNIROUTE_API_KEY` e imposta `OMNIROUTE_BASE_URL` e `OMNIROUTE_MODEL` nel file
-esistente: il file sotto `app-data` non viene sovrascritto automaticamente.
+Il relay ufficiale autentica gli agenti con NIP-42. Non copiare la chiave
+privata del relay e normalmente lascia `BUZZ_API_TOKEN` vuoto. Le chiavi
+private Nostr degli agenti sono credenziali distinte: aggiungi le rispettive
+identità alla community e ai canali usando il client Buzz.
 
-I modelli preimpostati sono `auto`, `auto/coding`, `auto/fast` o qualunque
-altro modello/alias pubblicato da OmniRoute. Lascia vuota una chiave privata
-per disabilitare il relativo agente.
+Il runner usa `owner-only`: `BUZZ_AGENT_OWNER` deve corrispondere al proprietario
+della community. Per configurazioni precedenti è ancora accettato
+`FIZZ_AGENT_OWNER` come ripiego.
 
-```text
-Fizz  auto
-Honey auto
-Pollen auto
-```
-
-Il relay è già impostato su `wss://team.smartinstitute.org`. Gli agenti usano
-le identità esistenti, quindi conservano i membri dei canali `Welcome` e
-`pianificazione-smart` se vengono usate le chiavi private corrette.
-
-## Avvio
-
-La prima partenza compila i binari ARM64 upstream (`buzz-acp`, `buzz-agent`,
-`buzz-cli` e `buzz-dev-mcp`) dentro l'app-data dell'app. Può richiedere tempo e
-diversi gigabyte temporanei. Le partenze successive usano i binari già compilati.
-
-Il runner avvia un processo separato per ogni agente configurato con riavvio
-controllato e backoff. Honey deve
-essere già membro di `pianificazione-smart`; la configurazione del runner non
-modifica i membri dei canali.
-
-## Verifica
+Lascia vuota la chiave privata di un agente per disabilitarlo. I binari upstream
+ARM64 vengono compilati al primo avvio e conservati in `app-data`; può richiedere
+tempo e spazio temporaneo. Per dettagli e migrazione, vedi [SETUP.md](SETUP.md).
 
 ```bash
 docker ps --filter name=axehero-buzz-agents
 docker logs -f axehero-buzz-agents_agent_runner_1
 ```
 
-Non inserire mai le chiavi private o la chiave OmniRoute nel repository.
+Non inserire mai chiavi private o API key nel repository.
