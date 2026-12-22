@@ -1,0 +1,42 @@
+manifestVersion: 1
+id: axehero-mcp-aruba-imap
+category: ai
+name: MCP Aruba IMAP
+version: "1.0.0"
+tagline: Fai leggere a Muse la tua casella Aruba, in sola lettura
+description: >-
+  Server MCP che permette a Muse di cercare e leggere le email di una casella
+  Aruba attraverso la tua rete Tailscale. La password della casella resta
+  sull'Umbrel e nulla viene esposto su Internet. Nessun invio, nessuna
+  modifica, nessuna cancellazione.
+
+
+  ⚙️ CONFIGURAZIONE RICHIESTA DOPO L'INSTALLAZIONE
+
+
+  1. Crea il file ~/umbrel/app-data/axehero-mcp-aruba-imap/data/imap.env con
+  due righe: IMAP_USER=indirizzo e IMAP_PASSWORD=password.
+
+
+  2. Pubblica il server nella tailnet con Tailscale Serve.
+
+
+  3. Collega Muse a Tailscale e fagli creare un custom connector. La chiave API
+  è la password predefinita mostrata da Umbrel per questa app.
+
+
+  I comandi esatti sono nel README dell'app su GitHub. Aprendo l'app dal browser
+  vedi solo lo stato della configurazione: si usa parlando con Muse.
+releaseNotes: ""
+developer: pasmer
+website: https://github.com/pasmer/pro-umbrel-app-store/tree/master/axehero-mcp-aruba-imap
+repo: https://github.com/pasmer/pro-umbrel-app-store
+support: https://github.com/pasmer/pro-umbrel-app-store/issues
+port: 8791
+icon: "https://raw.githubusercontent.com/pasmer/pro-umbrel-app-store/refs/heads/master/axehero-mcp-aruba-imap/icon.svg"
+gallery: []
+path: /health
+defaultUsername: ""
+deterministicPassword: true
+dependencies: []
+submitter: pasmer

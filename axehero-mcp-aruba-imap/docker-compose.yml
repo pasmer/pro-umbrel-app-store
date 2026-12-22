@@ -1,0 +1,40 @@
+services:
+  # Apre solo la pagina di stato (/health), dietro il login di Umbrel.
+  app_proxy:
+    environment:
+      APP_HOST: axehero-mcp-aruba-imap_server_1
+      APP_PORT: 8080
+
+  server:
+    image: python:3.13.18-alpine3.25@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+    command: ["python3", "/app/server.py"]
+    init: true
+    restart: unless-stopped
+    # Proprietario dei file in APP_DATA_DIR: puo' leggere imap.env anche con chmod 600.
+    user: "1000:1000"
+    environment:
+      # Generata da umbrelOS e mostrata nelle credenziali predefinite dell'app.
+      MCP_API_KEY: ${APP_PASSWORD}
+    volumes:
+      # server.py e' generato da umbrelOS a partire da server.py.template.
+      - ${APP_DATA_DIR}/server.py:/app/server.py:ro
+      - ${APP_DATA_DIR}/data:/data:ro
+    ports:
+      # Solo localhost: Muse arriva qui attraverso Tailscale Serve (HTTPS).
+      - "127.0.0.1:8792:8080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - umbrel_main_network
+
+networks:
+  umbrel_main_network:
+    external: true
