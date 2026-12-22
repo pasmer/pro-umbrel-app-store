@@ -1,6 +1,6 @@
 manifestVersion: 1
 id: axehero-mcp-aruba-imap
-category: ai
+category: AI
 name: MCP Aruba IMAP
 version: "1.0.0"
 tagline: Fai leggere a Muse la tua casella Aruba, in sola lettura
