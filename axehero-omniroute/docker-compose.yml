@@ -6,7 +6,7 @@ services:
     # on the Umbrel host and reached a healthy state with SQLite initialized.
     # Keep the release pinned instead of using :latest so an upstream image
     # update cannot change the app unexpectedly.
-    image: diegosouzapw/omniroute:3.8.50
+    image: diegosouzapw/omniroute:3.8.56
     restart: unless-stopped
     stop_grace_period: 40s
     # Matches the UID/GID of the `node` user baked into the omniroute image
